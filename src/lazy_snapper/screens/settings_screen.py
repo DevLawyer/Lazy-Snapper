@@ -11,26 +11,26 @@ from lazy_snapper.themes import THEMES
 
 class SettingsScreen(ModalScreen[None]):
     def compose(self) -> ComposeResult:
-        theme_options = [(name, tid) for tid, name in THEMES]
         lang_options = [(name, code) for code, name in LANGUAGES.items()]
-        current_theme = self.app.theme
+        theme_options = [(name, tid) for tid, name in THEMES]
         current_lang = get_current_language()
+        current_theme = self.app.theme
 
         yield Vertical(
             Label(_("[bold]Configuración[/bold]"), classes="dialog-title"),
-            Static(_("Selecciona un tema:")),
-            Select(
-                theme_options,
-                prompt=_("Tema"),
-                value=current_theme,
-                id="theme-select",
-            ),
             Static(_("Selecciona un idioma:")),
             Select(
                 lang_options,
                 prompt=_("Idioma"),
                 value=current_lang,
                 id="lang-select",
+            ),
+            Static(_("Selecciona un tema:")),
+            Select(
+                theme_options,
+                prompt=_("Tema"),
+                value=current_theme,
+                id="theme-select",
             ),
             Horizontal(
                 Button(_("Cerrar"), id="close-btn"),

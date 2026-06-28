@@ -180,4 +180,6 @@ class LazySnapperApp(App):
 
     def persist_config(self) -> None:
         self._config["theme"] = self.theme
+        from lazy_snapper.i18n import get_current_language
+        self._config["language"] = get_current_language()
         save_config(self._config)
