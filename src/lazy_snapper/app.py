@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import shutil
+
 from textual.app import App
 from textual.binding import Binding
 
@@ -163,7 +165,18 @@ class LazySnapperApp(App):
         self.theme = self._config.get("theme", "textual-dark")
         from lazy_snapper.i18n import load_language
         load_language(self._config.get("language", "es"))
-        self.push_screen(MainScreen())
+
+        if shutil.which("snapper"):
+            self.push_screen(MainScreen())
+        else:
+            from lazy_snapper.screens.missing_snapper_dialog import MissingSnapperDialog
+            self.push_screen(MissingSnapperDialog(), self._on_snapper_check)
+
+    def _on_snapper_check(self, result: bool) -> None:
+        if result:
+            self.push_screen(MainScreen())
+        else:
+            self.exit()
 
     def persist_config(self) -> None:
         self._config["theme"] = self.theme

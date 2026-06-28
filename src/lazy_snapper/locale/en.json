@@ -68,6 +68,19 @@
   "Cerrar": "Close",
   "Idioma": "Language",
   "Selecciona un idioma:": "Select a language:",
-  "Error: lazy-snapper necesita ejecutarse como root.": "Error: lazy-snapper needs to be run as root.",
-  "[green]Idioma cambiado a {lang}[/green]": "[green]Language changed to {lang}[/green]"
+  "[yellow]\u26a0 Algunas operaciones requieren sudo: usa 'sudo lzs'[/yellow]": "[yellow]\u26a0 Some operations require sudo: use 'sudo lzs'[/yellow]",
+  "[green]Idioma cambiado a {lang}[/green]": "[green]Language changed to {lang}[/green]",
+  "[bold red]snapper no encontrado[/bold red]": "[bold red]snapper not found[/bold red]",
+  "[bold]lazy-snapper[/bold] necesita [bold]snapper[/bold] para gestionar snapshots.\n\nsnapper no está instalado en este sistema ({distro}).": "[bold]lazy-snapper[/bold] requires [bold]snapper[/bold] to manage snapshots.\n\nsnapper is not installed on this system ({distro}).",
+  "Comando de instalación:": "Installation command:",
+  "No detectado — instala snapper manualmente": "Not detected — install snapper manually",
+  "Instalar": "Install",
+  "Instalando…": "Installing…",
+  "[bold yellow]Instalando snapper…[/bold yellow]": "[bold yellow]Installing snapper…[/bold yellow]",
+  "[bold green]snapper instalado correctamente[/bold green]": "[bold green]snapper installed successfully[/bold green]",
+  "Continuar": "Continue",
+  "[bold red]Error al instalar[/bold red]": "[bold red]Installation error[/bold red]",
+  "Error desconocido": "Unknown error",
+  "Reintentar": "Retry",
+  "[bold red]La instalación expiró (2 min)[/bold red]": "[bold red]Installation timed out (2 min)[/bold red]"
 }
