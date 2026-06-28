@@ -43,25 +43,7 @@ lazy-snapper/
 
 ## Layout
 
-```
-┌─ LAZY-SNAPPER ──────────────────────────────────────────── ⚙️ ─┐
-├────────────────────────┬────────────────────────────────────────┤
-│  CONFIGURACIONES       │  DETALLE / DIFF / STATUS              │
-│  ┌──────────────────┐  │                                        │
-│  │  root   /         │  │  Cambia según selección:              │
-│  │  home   /home     │  │  • Config → info de config           │
-│  └──────────────────┘  │  • Snapshot → detalle completo        │
-│  SNAPSHOTS             │  • Comparar → diff/status             │
-│  ┌──────────────────┐  │                                        │
-│  │  #1  S  desc...   │  │                                        │
-│  │  #2  PRE desc...  │  │                                        │
-│  │  #3  PST desc...  │  │                                        │
-│  └──────────────────┘  │                                        │
-├────────────────────────┴────────────────────────────────────────┤
-│  [n] Nuevo  [e] Editar  [c] Comparar  [supr] Eliminar          │
-│  [r] Refrescar  [q] Salir                                      │
-└─────────────────────────────────────────────────────────────────┘
-```
+![Lazy-Snapper UI](resources/image_001.png)
 
 ## Features (Roadmap)
 
