@@ -47,10 +47,9 @@ class SettingsScreen(ModalScreen[None]):
             lang = str(event.value)
             load_language(lang)
             self.app._config["language"] = lang
+            self.app._language_changed = True
             self.app.persist_config()
-            self.app.notify(
-                _("[green]Idioma cambiado a {lang}[/green]").format(lang=LANGUAGES.get(lang, lang))
-            )
+            self.recompose()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "close-btn":

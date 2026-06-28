@@ -158,6 +158,7 @@ class LazySnapperApp(App):
 
     def __init__(self) -> None:
         self._config = {}
+        self._language_changed = False
         super().__init__()
 
     def on_mount(self) -> None:

@@ -68,6 +68,32 @@ class MainScreen(Screen):
             )
         self._load_configs()
 
+    def on_screen_resume(self) -> None:
+        if self.app._language_changed:
+            self.app._language_changed = False
+            self._refresh_ui()
+
+    def _refresh_ui(self) -> None:
+        self.query_one("#config-list", ConfigList).border_title = _(" CONFIGURACIONES ")
+        self.query_one("#snap-list", SnapshotList).border_title = _(" SNAPSHOTS ")
+        self.query_one("#action-box", Horizontal).border_title = _(" ACCIONES ")
+        buttons = {
+            "create-btn": _("[n] Nuevo"),
+            "edit-btn": _("[e] Editar"),
+            "diff-btn": _("[c] Comparar"),
+            "delete-btn": _("[supr] Eliminar"),
+            "refresh-btn": _("[r] Refrescar"),
+            "settings-btn": _("[-] SETTINGS"),
+            "quit-btn": _("[q] Salir"),
+        }
+        for bid, label in buttons.items():
+            self.query_one(f"#{bid}", Button).label = label
+        if os.geteuid() != 0:
+            self.query_one("#sudo-warning", Static).update(
+                _("[bold yellow]⚠ Ejecuta con sudo para acceso completo:[/bold yellow] [reverse]sudo lzs[/reverse]")
+            )
+        self.query_one(RightPanel).refresh_language()
+
     def _load_configs(self) -> None:
         try:
             self._load_configs_impl()
