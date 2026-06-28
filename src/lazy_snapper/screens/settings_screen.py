@@ -5,25 +5,35 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Label, Select, Static
 
+from lazy_snapper.i18n import _, LANGUAGES, load_language, get_current_language
 from lazy_snapper.themes import THEMES
 
 
 class SettingsScreen(ModalScreen[None]):
     def compose(self) -> ComposeResult:
-        options = [(name, tid) for tid, name in THEMES]
-        current = self.app.theme
+        theme_options = [(name, tid) for tid, name in THEMES]
+        lang_options = [(name, code) for code, name in LANGUAGES.items()]
+        current_theme = self.app.theme
+        current_lang = get_current_language()
 
         yield Vertical(
-            Label("[bold]Configuración[/bold]", classes="dialog-title"),
-            Static("Selecciona un tema:"),
+            Label(_("[bold]Configuración[/bold]"), classes="dialog-title"),
+            Static(_("Selecciona un tema:")),
             Select(
-                options,
-                prompt="Tema",
-                value=current,
+                theme_options,
+                prompt=_("Tema"),
+                value=current_theme,
                 id="theme-select",
             ),
+            Static(_("Selecciona un idioma:")),
+            Select(
+                lang_options,
+                prompt=_("Idioma"),
+                value=current_lang,
+                id="lang-select",
+            ),
             Horizontal(
-                Button("Cerrar", id="close-btn"),
+                Button(_("Cerrar"), id="close-btn"),
                 classes="dialog-buttons",
             ),
             classes="dialog",
@@ -33,6 +43,14 @@ class SettingsScreen(ModalScreen[None]):
         if event.select.id == "theme-select" and event.value:
             self.app.theme = str(event.value)
             self.app.persist_config()
+        elif event.select.id == "lang-select" and event.value:
+            lang = str(event.value)
+            load_language(lang)
+            self.app._config["language"] = lang
+            self.app.persist_config()
+            self.app.notify(
+                _("[green]Idioma cambiado a {lang}[/green]").format(lang=LANGUAGES.get(lang, lang))
+            )
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "close-btn":

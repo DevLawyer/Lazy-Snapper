@@ -161,6 +161,8 @@ class LazySnapperApp(App):
     def on_mount(self) -> None:
         self._config = load_config()
         self.theme = self._config.get("theme", "textual-dark")
+        from lazy_snapper.i18n import load_language
+        load_language(self._config.get("language", "es"))
         self.push_screen(MainScreen())
 
     def persist_config(self) -> None:

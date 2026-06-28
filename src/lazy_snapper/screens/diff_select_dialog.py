@@ -5,6 +5,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Label, Select, Static
 
+from lazy_snapper.i18n import _
 from lazy_snapper.snapper import Snapshot, get_status, get_diff
 
 
@@ -31,17 +32,20 @@ class DiffSelectDialog(ModalScreen[bool]):
             if s.number != self._source.number
         ]
         yield Vertical(
-            Label("[bold]Comparar snapshots[/bold]", classes="dialog-title"),
-            Static(f"Origen: [bold]#{self._source.number}[/bold] — {self._source.description or 'sin descripción'}"),
+            Label(_("[bold]Comparar snapshots[/bold]"), classes="dialog-title"),
+            Static(_("Origen: [bold]#{number}[/bold] — {desc}").format(
+                number=self._source.number,
+                desc=self._source.description or _("sin descripción"),
+            )),
             Select(
                 options,
-                prompt="Selecciona snapshot destino",
+                prompt=_("Selecciona snapshot destino"),
                 id="target-select",
             ),
             Horizontal(
-                Button("Cancelar", variant="default", id="cancel-btn"),
-                Button("Status", variant="primary", id="status-btn"),
-                Button("Diff completo", variant="primary", id="diff-btn"),
+                Button(_("Cancelar"), variant="default", id="cancel-btn"),
+                Button(_("Status"), variant="primary", id="status-btn"),
+                Button(_("Diff completo"), variant="primary", id="diff-btn"),
                 classes="dialog-buttons",
             ),
             classes="dialog",
@@ -54,7 +58,7 @@ class DiffSelectDialog(ModalScreen[bool]):
 
         target_val = self.query_one("#target-select", Select).value
         if target_val is None:
-            self.app.notify("[red]Selecciona un snapshot destino[/red]")
+            self.app.notify(_("[red]Selecciona un snapshot destino[/red]"))
             return
 
         target_num = int(str(target_val))
@@ -69,4 +73,4 @@ class DiffSelectDialog(ModalScreen[bool]):
                 return
             self.dismiss((True, self._source.number, target_num, mode, content))
         except RuntimeError as e:
-            self.app.notify(f"[red]Error: {e}[/red]")
+            self.app.notify(_("[red]Error: {error}[/red]").format(error=e))

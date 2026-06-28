@@ -7,6 +7,7 @@ from textual.widgets import Static, TextArea
 from textual.widget import Widget
 
 from lazy_snapper.snapper import Snapshot, SnapperConfig
+from lazy_snapper.i18n import _
 
 
 class RightPanel(Vertical):
@@ -14,10 +15,10 @@ class RightPanel(Vertical):
         super().__init__(**kwargs)
 
     def compose(self) -> ComposeResult:
-        self.border_title = " SELECCIONA UNA CONFIGURACIÓN "
+        self.border_title = _(" SELECCIONA UNA CONFIGURACIÓN ")
         yield Static(
-            "[dim]Selecciona una configuración en el panel izquierdo\n"
-            "para ver sus snapshots y detalles.[/dim]",
+            _("[dim]Selecciona una configuración en el panel izquierdo\n"
+            "para ver sus snapshots y detalles.[/dim]"),
             id="right-body",
         )
 
@@ -30,49 +31,58 @@ class RightPanel(Vertical):
             container.mount(content)
 
     def show_placeholder(self) -> None:
-        self.border_title = " SELECCIONA UNA CONFIGURACIÓN "
+        self.border_title = _(" SELECCIONA UNA CONFIGURACIÓN ")
         self._set_body(
-            "[dim]Selecciona una configuración en el panel izquierdo\n"
-            "para ver sus snapshots y detalles.[/dim]"
+            _("[dim]Selecciona una configuración en el panel izquierdo\n"
+            "para ver sus snapshots y detalles.[/dim]")
         )
 
     def show_config(self, config: SnapperConfig) -> None:
         lines = [
-            f"[bold]CONFIGURACIÓN:[/bold] {escape(config.name)}",
+            _("[bold]CONFIGURACIÓN:[/bold] {name}").format(name=escape(config.name)),
             "",
-            f"[bold]Subvolumen:[/bold] {escape(config.subvolume)}",
+            _("[bold]Subvolumen:[/bold] {subvol}").format(subvol=escape(config.subvolume)),
         ]
-        self.border_title = f" CONFIG: {escape(config.name)} "
+        self.border_title = _(" CONFIG: {name} ").format(name=escape(config.name))
         self._set_body("\n".join(lines))
 
     def show_snapshot(self, snap: Snapshot) -> None:
+        type_color = _type_color(snap.type)
+        type_str = escape(snap.type.upper())
+        date_str = escape(snap.date) if snap.date else "[dim]\u2014[/dim]"
+        desc_str = escape(snap.description) if snap.description else "[dim]\u2014[/dim]"
+        cleanup_str = escape(snap.cleanup) if snap.cleanup else "[dim]\u2014[/dim]"
+        user_str = escape(snap.user) if snap.user else "[dim]\u2014[/dim]"
+
         lines = [
-            f"[bold]#{snap.number}[/bold]  [{_type_color(snap.type)}]{escape(snap.type.upper())}[/{_type_color(snap.type)}]",
+            _("[bold]#{number}[/bold]  [{color}]{type_upper}[/{color}]").format(
+                number=snap.number, color=type_color, type_upper=type_str
+            ),
             "",
-            f"[bold]Fecha:[/bold]      {escape(snap.date) if snap.date else '[dim]—[/dim]'}",
-            f"[bold]Descripción:[/bold] {escape(snap.description) if snap.description else '[dim]—[/dim]'}",
-            f"[bold]Cleanup:[/bold]    {escape(snap.cleanup) if snap.cleanup else '[dim]—[/dim]'}",
-            f"[bold]Usuario:[/bold]    {escape(snap.user) if snap.user else '[dim]—[/dim]'}",
+            _("[bold]Fecha:[/bold]      {date}").format(date=date_str),
+            _("[bold]Descripción:[/bold] {desc}").format(desc=desc_str),
+            _("[bold]Cleanup:[/bold]    {cleanup}").format(cleanup=cleanup_str),
+            _("[bold]Usuario:[/bold]    {user}").format(user=user_str),
         ]
         if snap.pre_number:
-            lines.append(f"[bold]Pre #:[/bold]      {snap.pre_number}")
+            lines.append(_("[bold]Pre #:[/bold]      {number}").format(number=snap.pre_number))
         if snap.post_number:
-            lines.append(f"[bold]Post #:[/bold]     {snap.post_number}")
+            lines.append(_("[bold]Post #:[/bold]     {number}").format(number=snap.post_number))
         if snap.userdata:
             lines.append("")
-            lines.append("[bold]Userdata:[/bold]")
+            lines.append(_("[bold]Userdata:[/bold]"))
             for k, v in snap.userdata.items():
-                lines.append(f"  [dim]{escape(k)}:[/dim] {escape(v)}")
-        self.border_title = f" DETALLE: #{snap.number} ({escape(snap.type.upper())}) "
+                lines.append(_("  {key}: {value}").format(key=escape(k), value=escape(v)))
+        self.border_title = _(" DETALLE: #{number} ({type}) ").format(number=snap.number, type=escape(snap.type.upper()))
         self._set_body("\n".join(lines))
 
     def show_diff(self, num1: int, num2: int, content: str) -> None:
-        self.border_title = f" COMPARACIÓN: #{num1} .. #{num2} "
+        self.border_title = _(" COMPARACIÓN: #{num1} .. #{num2} ").format(num1=num1, num2=num2)
         ta = TextArea(content, id="diff-textarea", read_only=True, show_line_numbers=True)
         self._set_body(ta)
 
     def show_status(self, num1: int, num2: int, content: str) -> None:
-        self.border_title = f" STATUS: #{num1} .. #{num2} "
+        self.border_title = _(" STATUS: #{num1} .. #{num2} ").format(num1=num1, num2=num2)
         ta = TextArea(content, id="diff-textarea", read_only=True, show_line_numbers=True)
         self._set_body(ta)
 

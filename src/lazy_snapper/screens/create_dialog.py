@@ -5,6 +5,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, Select, Static
 
+from lazy_snapper.i18n import _
 from lazy_snapper.snapper import create_snapshot
 
 
@@ -15,29 +16,29 @@ class CreateSnapshotDialog(ModalScreen[bool]):
 
     def compose(self) -> ComposeResult:
         yield Vertical(
-            Label("[bold]Crear Snapshot[/bold]", classes="dialog-title"),
-            Static(f"Config: [bold]{self._config}[/bold]"),
-            Input(placeholder="Descripción (opcional)", id="desc-input"),
+            Label(_("[bold]Crear Snapshot[/bold]"), classes="dialog-title"),
+            Static(_("Config: [bold]{config}[/bold]").format(config=self._config)),
+            Input(placeholder=_("Descripción (opcional)"), id="desc-input"),
             Select(
                 [(t, t) for t in ("single", "pre", "post")],
-                prompt="Tipo de snapshot",
+                prompt=_("Tipo de snapshot"),
                 value="single",
                 id="type-select",
             ),
             Select(
                 [
-                    ("Ninguno", ""),
-                    ("Number", "number"),
-                    ("Timeline", "timeline"),
-                    ("Empty pre-post", "empty-pre-post"),
+                    (_("Ninguno"), ""),
+                    (_("Number"), "number"),
+                    (_("Timeline"), "timeline"),
+                    (_("Empty pre-post"), "empty-pre-post"),
                 ],
-                prompt="Algoritmo de limpieza",
+                prompt=_("Algoritmo de limpieza"),
                 value="",
                 id="cleanup-select",
             ),
             Horizontal(
-                Button("Cancelar", variant="default", id="cancel-btn"),
-                Button("Crear", variant="primary", id="create-btn"),
+                Button(_("Cancelar"), variant="default", id="cancel-btn"),
+                Button(_("Crear"), variant="primary", id="create-btn"),
                 classes="dialog-buttons",
             ),
             classes="dialog",
@@ -61,4 +62,4 @@ class CreateSnapshotDialog(ModalScreen[bool]):
             create_snapshot(self._config, str(snap_type), desc, str(cleanup))
             self.dismiss(True)
         except RuntimeError as e:
-            self.query_one(".dialog-title", Label).update(f"[red]Error: {e}[/red]")
+            self.query_one(".dialog-title", Label).update(_("[red]Error: {error}[/red]").format(error=e))

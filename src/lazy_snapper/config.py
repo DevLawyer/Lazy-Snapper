@@ -8,6 +8,7 @@ CONFIG_FILE = CONFIG_DIR / "config.json"
 
 DEFAULT_CONFIG: dict = {
     "theme": "textual-dark",
+    "language": "es",
 }
 
 

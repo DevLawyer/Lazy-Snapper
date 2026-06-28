@@ -23,6 +23,7 @@ from lazy_snapper.screens.delete_dialog import DeleteConfirmDialog
 from lazy_snapper.screens.diff_select_dialog import DiffSelectDialog
 from lazy_snapper.screens.edit_dialog import EditSnapshotDialog
 from lazy_snapper.screens.settings_screen import SettingsScreen
+from lazy_snapper.i18n import _
 
 
 class MainScreen(Screen):
@@ -47,23 +48,23 @@ class MainScreen(Screen):
             classes="main-horizontal",
         )
         yield Horizontal(
-            Button("[n] Nuevo", id="create-btn"),
-            Button("[e] Editar", id="edit-btn"),
-            Button("[c] Comparar", id="diff-btn"),
-            Button("[supr] Eliminar", id="delete-btn"),
-            Button("[r] Refrescar", id="refresh-btn"),
-            Button("[-] SETTINGS", id="settings-btn"),
-            Button("[q] Salir", id="quit-btn"),
+            Button(_("[n] Nuevo"), id="create-btn"),
+            Button(_("[e] Editar"), id="edit-btn"),
+            Button(_("[c] Comparar"), id="diff-btn"),
+            Button(_("[supr] Eliminar"), id="delete-btn"),
+            Button(_("[r] Refrescar"), id="refresh-btn"),
+            Button(_("[-] SETTINGS"), id="settings-btn"),
+            Button(_("[q] Salir"), id="quit-btn"),
             id="action-box",
         )
 
     def on_mount(self) -> None:
-        self.query_one("#config-list", ConfigList).border_title = " CONFIGURACIONES "
-        self.query_one("#snap-list", SnapshotList).border_title = " SNAPSHOTS "
-        self.query_one("#action-box", Horizontal).border_title = " ACCIONES "
+        self.query_one("#config-list", ConfigList).border_title = _(" CONFIGURACIONES ")
+        self.query_one("#snap-list", SnapshotList).border_title = _(" SNAPSHOTS ")
+        self.query_one("#action-box", Horizontal).border_title = _(" ACCIONES ")
         if os.geteuid() != 0:
             self.query_one("#sudo-warning", Static).update(
-                "[bold yellow]⚠ Ejecuta con sudo para acceso completo:[/bold yellow] [reverse]sudo lzs[/reverse]"
+                _("[bold yellow]⚠ Ejecuta con sudo para acceso completo:[/bold yellow] [reverse]sudo lzs[/reverse]")
             )
         self._load_configs()
 
@@ -72,7 +73,7 @@ class MainScreen(Screen):
             self._load_configs_impl()
         except RuntimeError as e:
             self.query_one(RightPanel).show_placeholder()
-            self.app.notify(f"[red]Error: {e}[/red]")
+            self.app.notify(_("[red]Error: {error}[/red]").format(error=e))
 
     def _load_configs_impl(self) -> None:
         self._configs = list_configs()
@@ -84,7 +85,7 @@ class MainScreen(Screen):
         try:
             self._load_snapshots_impl(config)
         except RuntimeError as e:
-            self.app.notify(f"[red]Error: {e}[/red]")
+            self.app.notify(_("[red]Error: {error}[/red]").format(error=e))
 
     def _load_snapshots_impl(self, config: str) -> None:
         snapshot_list = self.query_one("#snap-list", SnapshotList)
@@ -143,7 +144,7 @@ class MainScreen(Screen):
     def _action_create(self) -> None:
         config = self._get_selected_config()
         if not config:
-            self.app.notify("[red]Selecciona una configuración primero[/red]")
+            self.app.notify(_("[red]Selecciona una configuración primero[/red]"))
             return
         self.app.push_screen(CreateSnapshotDialog(config), self._on_create_result)
 
@@ -151,7 +152,7 @@ class MainScreen(Screen):
         config = self._get_selected_config()
         snap = self._get_selected_snapshot()
         if not config or not snap:
-            self.app.notify("[red]Selecciona un snapshot primero[/red]")
+            self.app.notify(_("[red]Selecciona un snapshot primero[/red]"))
             return
         self.app.push_screen(EditSnapshotDialog(config, snap), self._on_edit_result)
 
@@ -159,7 +160,7 @@ class MainScreen(Screen):
         config = self._get_selected_config()
         snap = self._get_selected_snapshot()
         if not config or not snap:
-            self.app.notify("[red]Selecciona un snapshot primero[/red]")
+            self.app.notify(_("[red]Selecciona un snapshot primero[/red]"))
             return
         self.app.push_screen(
             DiffSelectDialog(config, snap, self._snapshots),
@@ -170,34 +171,34 @@ class MainScreen(Screen):
         config = self._get_selected_config()
         snap = self._get_selected_snapshot()
         if not config or not snap:
-            self.app.notify("[red]Selecciona un snapshot primero[/red]")
+            self.app.notify(_("[red]Selecciona un snapshot primero[/red]"))
             return
         self.app.push_screen(DeleteConfirmDialog(config, snap), self._on_delete_result)
 
     def _action_refresh(self) -> None:
         self._load_configs()
-        self.app.notify("[green]Recargado[/green]")
+        self.app.notify(_("[green]Recargado[/green]"))
 
     def _on_create_result(self, created: bool) -> None:
         if created:
             config = self._get_selected_config()
             if config:
                 self._load_snapshots(config)
-            self.app.notify("[green]Snapshot creado[/green]")
+            self.app.notify(_("[green]Snapshot creado[/green]"))
 
     def _on_edit_result(self, saved: bool) -> None:
         if saved:
             config = self._get_selected_config()
             if config:
                 self._load_snapshots(config)
-            self.app.notify("[green]Snapshot actualizado[/green]")
+            self.app.notify(_("[green]Snapshot actualizado[/green]"))
 
     def _on_delete_result(self, deleted: bool) -> None:
         if deleted:
             config = self._get_selected_config()
             if config:
                 self._load_snapshots(config)
-            self.app.notify("[green]Snapshot eliminado[/green]")
+            self.app.notify(_("[green]Snapshot eliminado[/green]"))
 
     def _on_diff_result(self, result: tuple[Any, ...]) -> None:
         if result and result[0]:

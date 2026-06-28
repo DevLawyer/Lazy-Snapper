@@ -5,6 +5,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, Static
 
+from lazy_snapper.i18n import _
 from lazy_snapper.snapper import Snapshot, modify_snapshot
 
 
@@ -16,17 +17,19 @@ class EditSnapshotDialog(ModalScreen[bool]):
 
     def compose(self) -> ComposeResult:
         yield Vertical(
-            Label("[bold]Editar Snapshot[/bold]", classes="dialog-title"),
-            Static(f"Snapshot [bold]#{self._snapshot.number}[/bold]"),
-            Static(f"Descripción actual: {self._snapshot.description or '[dim]—[/dim]'}"),
+            Label(_("[bold]Editar Snapshot[/bold]"), classes="dialog-title"),
+            Static(_("Snapshot [bold]#{number}[/bold]").format(number=self._snapshot.number)),
+            Static(_("Descripción actual: {desc}").format(
+                desc=self._snapshot.description or "[dim]\u2014[/dim]",
+            )),
             Input(
                 value=self._snapshot.description or "",
-                placeholder="Nueva descripción",
+                placeholder=_("Nueva descripción"),
                 id="desc-input",
             ),
             Horizontal(
-                Button("Cancelar", variant="default", id="cancel-btn"),
-                Button("Guardar", variant="primary", id="save-btn"),
+                Button(_("Cancelar"), variant="default", id="cancel-btn"),
+                Button(_("Guardar"), variant="primary", id="save-btn"),
                 classes="dialog-buttons",
             ),
             classes="dialog",
@@ -44,4 +47,4 @@ class EditSnapshotDialog(ModalScreen[bool]):
             modify_snapshot(self._config, self._snapshot.number, description=desc)
             self.dismiss(True)
         except RuntimeError as e:
-            self.query_one(".dialog-title", Label).update(f"[red]Error: {e}[/red]")
+            self.query_one(".dialog-title", Label).update(_("[red]Error: {error}[/red]").format(error=e))
